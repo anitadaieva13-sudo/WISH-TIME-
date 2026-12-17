@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Админ-панель WishTime</title>
+<style>
+  :root{
+    --bg:#EFE6D8; --panel:#FBF7F0; --panel-2:#F5EEE2;
+    --ink:#33241C; --ink-soft:#6F5B4C;
+    --accent:#6E2233; --accent-2:#8A6650; --line:#DDCEB9;
+    --shadow:0 10px 30px rgba(60,45,25,.08); --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:linear-gradient(180deg,#fff,#fbf6ec);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:10px}
+  header h1{margin:0;font-size:18px;color:var(--accent)}
+  header a{color:var(--ink);text-decoration:none;font-weight:600}
+  main{max-width:900px;margin:24px auto;padding:0 20px;display:flex;flex-direction:column;gap:18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .panel-head{padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel-2);font-weight:600;font-size:15px}
+  .panel-body{padding:18px;display:flex;flex-direction:column;gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--ink-soft);font-weight:500}
+  .input,.textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--ink);font-family:inherit}
+  .textarea{resize:vertical;min-height:80px;line-height:1.5}
+  .input:focus,.textarea:focus{outline:none;border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(184,153,106,.15)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:.2s;font-family:inherit}
+  .btn:hover{border-color:var(--accent-2);color:var(--accent);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(180deg,#8A6650,#6E2233);color:#fff;border-color:transparent}
+  .btn.danger{background:#fdecea;color:#c0392b;border-color:#f5c6c0}
+  .news-item{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);position:relative}
+  .news-item .del{position:absolute;top:8px;right:8px;border:none;background:none;color:#c0392b;cursor:pointer;font-size:16px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#33241C;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:200;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hint{font-size:12px;color:var(--ink-soft);font-style:italic}
+  .login-box{max-width:380px;margin:60px auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  .login-box h2{margin:0 0 14px;color:var(--accent);font-size:20px}
+  .role-note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line);font-size:12px;color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="loginScreen" class="login-box">
+  <h2>Вход в админ-панель</h2>
+  <div class="field" style="margin-bottom:10px">
+    <label>Логин</label>
+    <input class="input" id="loginUser" placeholder="admin / editor / organizer">
+  </div>
+  <div class="field" style="margin-bottom:14px">
+    <label>Пароль</label>
+    <input class="input" id="loginPass" type="password" placeholder="Пароль">
+  </div>
+  <button class="btn primary" style="width:100%;justify-content:center" onclick="doLogin()">Войти</button>
+  <div class="role-note">
+    Роли: <span class="badge">Администратор</span> <span class="badge">Редактор</span> <span class="badge">Организатор</span>
+  </div>
+</div>
+
+<!-- АДМИНКА (скрыта до входа) -->
+<div id="adminScreen" style="display:none">
+  <header>
+    <h1>⚙️ Админ-панель WishTime</h1>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="userInfo" class="badge"></span>
+      <button class="btn" onclick="doLogout()">Выйти</button>
+      <a href="index.html">← На главную</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="panel" id="panelTexts">
+      <div class="panel-head">Главная страница</div>
+      <div class="panel-body">
+        <div class="field">
+          <label>Заголовок</label>
+          <input class="input" id="title" placeholder="Добро пожаловать!">
+        </div>
+        <div class="field">
+          <label>Подзаголовок</label>
+          <input class="input" id="subtitle" placeholder="Зачем вы сегодня к нам?">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panelNews">
+      <div class="panel-head">Новости</div>
+      <div class="panel-body">
+        <div id="newsList" style="display:flex;flex-direction:column;gap:10px"></div>
+        <button class="btn" id="addNewsBtn" onclick="addNews()">➕ Добавить новость</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="saveBtn" onclick="saveContent()">💾 Сохранить</button>
+      <button class="btn" onclick="loadContent()">↻ Обновить</button>
+      <button class="btn danger" id="resetBtn" onclick="resetContent()">✕ Сбросить</button>
+    </div>
+
+    <p class="hint" id="roleHint"></p>
+  </main>
+</div>
+
+<div class="toast" id="toast">Готово!</div>
+
+<script>
+const API = 'save_content.php';
+const TOKEN = 'wishtime-admin-2026';
+const $ = id => document.getElementById(id);
+
+/* Пользователи и права */
+const USERS = {
+  admin:     { pass:'admin123',   role:'Администратор', can:'all' },
+  editor:    { pass:'editor123',  role:'Редактор сайта', can:'texts_news' },
+  organizer: { pass:'org123',     role:'Организатор',    can:'edit_news_only' }
+};
+
+let currentUser = null; // { login, role, can }
+let news = [];
+
+function toast(m){
+  const t = $('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ===== ВХОД ===== */
+function doLogin(){
+  const login = $('loginUser').value.trim();
+  const pass = $('loginPass').value;
+  const u = USERS[login];
+  if(!u || u.pass !== pass){
+    toast('Неверный логин или пароль');
+    return;
+  }
+  currentUser = { login, role:u.role, can:u.can };
+  try { localStorage.setItem('wt_admin', JSON.stringify(currentUser)); } catch(e){}
+  showAdmin();
+}
+
+function doLogout(){
+  currentUser = null;
+  try { localStorage.removeItem('wt_admin'); } catch(e){}
+  $('adminScreen').style.display = 'none';
+  $('loginScreen').style.display = 'block';
+}
+
+function showAdmin(){
+  $('loginScreen').style.display = 'none';
+  $('adminScreen').style.display = 'block';
+
+  $('userInfo').textContent = currentUser.login + ' · ' + currentUser.role;
+
+  // Права
+  if(currentUser.can === 'all'){
+    $('panelTexts').style.display = '';
+    $('panelNews').style.display = '';
+    $('saveBtn').style.display = '';
+    $('resetBtn').style.display = '';
+    $('addNewsBtn').style.display = '';
+    $('roleHint').textContent = 'Администратор: всё, включая журнал изменений.';
+  } else if(currentUser.can === 'texts_news'){
+    $('panelTexts').style.display = '';
+    $('panelNews').style.display = '';
+    $('saveBtn').style.display = '';
+    $('resetBtn').style.display = 'none';
+    $('addNewsBtn').style.display = '';
+    $('roleHint').textContent = 'Редактор сайта: тексты главной, добавление и правка новостей.';
+  } else if(currentUser.can === 'edit_news_only'){
+    $('panelTexts').style.display = 'none';
+    $('panelNews').style.display = '';
+    $('saveBtn').style.display = '';
+    $('resetBtn').style.display = 'none';
+    $('addNewsBtn').style.display = 'none';
+    $('roleHint').textContent = 'Организатор: только правка существующих новостей.';
+  }
+
+  loadContent();
+}
+
+/* ===== НОВОСТИ ===== */
+function renderNews(){
+  const box = $('newsList');
+  box.innerHTML = '';
+  news.forEach((n, i) => {
+    const item = document.createElement('div');
+    item.className = 'news-item';
+
+    const canDelete = currentUser && currentUser.can !== 'edit_news_only';
+    item.innerHTML = `
+      ${canDelete ? '<button class="del" title="Удалить">🗑</button>' : ''}
+      <input class="input" placeholder="Заголовок новости" value="${(n.title||'').replace(/"/g,'&quot;')}">
+      <textarea class="textarea" placeholder="Текст новости">${n.text||''}</textarea>
+    `;
+
+    const del = item.querySelector('.del');
+    if(del) del.onclick = () => { news.splice(i,1); renderNews(); };
+
+    const [titleInput, textInput] = item.querySelectorAll('input,textarea');
+    titleInput.oninput = () => { news[i].title = titleInput.value; };
+    textInput.oninput  = () => { news[i].text  = textInput.value; };
+
+    box.appendChild(item);
+  });
+}
+
+function addNews(){
+  if(currentUser && currentUser.can === 'edit_news_only') {
+    toast('Организатор не может добавлять новости');
+    return;
+  }
+  news.push({ title: 'Новость', text: '' });
+  renderNews();
+}
+
+/* ===== ЗАГРУЗКА / СОХРАНЕНИЕ ===== */
+async function loadContent(){
+  try{
+    const res = await fetch(API + '?t=' + Date.now());
+    const d = await res.json();
+    $('title').value = d.title || '';
+    $('subtitle').value = d.subtitle || '';
+    news = Array.isArray(d.news) ? d.news : [];
+    renderNews();
+    toast('Загружено');
+  }catch(e){
+    toast('Ошибка загрузки');
+    console.error(e);
+  }
+}
+
+async function saveContent(){
+  if(!currentUser){ toast('Войдите'); return; }
+  const data = {
+    token: TOKEN,
+    title: $('title').value.trim(),
+    subtitle: $('subtitle').value.trim(),
+    news: news.map(n => ({ title: (n.title||'').trim(), text: (n.text||'').trim() }))
+  };
+  try{
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    const r = await res.json();
+    if(r.ok){
+      toast('💾 Сохранено!');
+    }else{
+      toast('Ошибка: ' + (r.error || 'неизвестно'));
+    }
+  }catch(e){
+    toast('Ошибка сети');
+    console.error(e);
+  }
+}
+
+async function resetContent(){
+  if(!currentUser || currentUser.can !== 'all'){
+    toast('Только администратор может сбрасывать');
+    return;
+  }
+  if(!confirm('Сбросить текст к значениям по умолчанию?')) return;
+  $('title').value = 'Добро пожаловать!';
+  $('subtitle').value = 'Зачем вы сегодня к нам?';
+  news = [];
+  renderNews();
+  await saveContent();
+}
+
+/* ===== АВТОВХОД ===== */
+try{
+  const saved = JSON.parse(localStorage.getItem('wt_admin') || 'null');
+  if(saved && USERS[saved.login]){
+    currentUser = saved;
+    showAdmin();
+  }
+}catch(e){}
+</script>
+</body>
+</html>

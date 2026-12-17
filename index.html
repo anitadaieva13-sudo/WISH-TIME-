@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WishTime</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#EFE6D8;color:#33241C;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+main{max-width:640px;width:100%;text-align:center}
+img{width:200px;max-width:60%;border-radius:16px}
+h1{font-family:Georgia,serif;color:#6E2233}
+.two{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
+.two a{flex:1 1 240px;background:#FBF7F0;border:1px solid #DDCEB9;border-radius:20px;padding:28px 18px;text-decoration:none;color:#4E3527}
+.two a:hover{border-color:#6E2233}
+.two b{display:block;font-size:22px;color:#6E2233;margin:8px 0}
+.two span{font-size:40px}
+
+/* Форма авторизации */
+.auth-box{background:#FBF7F0;border:1px solid #DDCEB9;border-radius:20px;padding:22px;max-width:360px;margin:16px auto 0;text-align:center}
+.auth-box h2{font-family:Georgia,serif;color:#6E2233;margin:0 0 14px;font-size:20px}
+.auth-box input{width:100%;padding:11px 12px;margin-bottom:10px;border-radius:10px;border:1px solid #DDCEB9;background:#fff;font-size:15px}
+.auth-box input:focus{outline:none;border-color:#6E2233}
+.auth-box .submit-btn{width:100%;padding:12px;border:none;border-radius:10px;background:#6E2233;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.auth-box .submit-btn:hover{background:#5a1b2a}
+.auth-box .switch-link{display:block;margin-top:12px;color:#6E2233;font-size:14px;cursor:pointer;text-decoration:underline;background:none;border:none;width:100%}
+.auth-box .error{color:#b00020;font-size:13px;margin-bottom:8px;display:none}
+.auth-box .error.show{display:block}
+
+/* Сообщение об успешном входе/регистрации */
+.success-msg{color:#6E2233;font-weight:600;font-size:16px;margin:12px 0 0;display:none}
+
+/* Блок выбора режима (скрыт до входа) */
+#choiceBlock{display:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.jpg" alt="WishTime">
+  <h1 id="hi">Добро пожаловать!</h1>
+
+  <!-- Форма входа/регистрации показывается сразу -->
+  <div id="authBox" class="auth-box">
+    <h2 id="authTitle">Вход</h2>
+    <div class="error" id="authError"></div>
+    <form id="authForm" novalidate>
+      <input type="text" id="authName" placeholder="Ваше имя" maxlength="40" style="display:none">
+      <input type="email" id="authEmail" placeholder="Email" required>
+      <input type="password" id="authPass" placeholder="Пароль" required>
+      <button type="submit" class="submit-btn" id="authSubmit">Войти</button>
+    </form>
+    <button type="button" class="switch-link" id="switchMode">Нет аккаунта? Зарегистрироваться</button>
+  </div>
+
+  <p id="successMsg" class="success-msg"></p>
+
+  <div id="choiceBlock">
+    <p id="purpose">Зачем вы сегодня к нам?</p>
+
+    <div class="two">
+      <a href="constructor.html?mode=invite">
+        <span>📨</span><b>Приглашение</b>Позвать гостей и приложить свой вишлист
+      </a>
+      <a href="constructor.html?mode=greet">
+        <span>💌</span><b>Поздравление</b>Поздравить и узнать, что человек хочет в подарок
+      </a>
+    </div>
+  </div>
+
+  <div id="news" style="text-align:left"></div>
+</main>
+
+<script>
+fetch('content.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+  if(d.title){
+    const h=document.getElementById('hi');
+    new MutationObserver(()=>{if(h.textContent!==d.title)h.textContent=d.title}).observe(h,{childList:true});
+    h.textContent=d.title;
+  }
+  const s=document.getElementById('purpose');
+  if(d.subtitle && s) s.textContent=d.subtitle;
+  const box=document.getElementById('news');
+  (d.news||[]).forEach(n=>{
+    const c=document.createElement('div');
+    c.style.cssText='background:#FBF7F0;border:1px solid #DDCEB9;border-radius:16px;padding:14px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere';
+    const b=document.createElement('b');
+    b.textContent=n.title;
+    c.append(b,'\n'+n.text);
+    box.append(c);
+  });
+}).catch(()=>{});
+</script>
+
+<script>
+const authBox = document.getElementById('authBox');
+const authTitle = document.getElementById('authTitle');
+const authForm = document.getElementById('authForm');
+const authName = document.getElementById('authName');
+const authEmail = document.getElementById('authEmail');
+const authPass = document.getElementById('authPass');
+const authSubmit = document.getElementById('authSubmit');
+const authError = document.getElementById('authError');
+const switchMode = document.getElementById('switchMode');
+const successMsg = document.getElementById('successMsg');
+const choiceBlock = document.getElementById('choiceBlock');
+const hi = document.getElementById('hi');
+let isRegister = false;
+
+function setMode(register){
+  isRegister = register;
+  authError.classList.remove('show');
+  authName.style.display = isRegister ? 'block' : 'none';
+  authTitle.textContent = isRegister ? 'Регистрация' : 'Вход';
+  authSubmit.textContent = isRegister ? 'Зарегистрироваться' : 'Войти';
+  switchMode.textContent = isRegister ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться';
+}
+
+function showError(msg){
+  authError.textContent = msg;
+  authError.classList.add('show');
+}
+
+function showSuccess(text){
+  authBox.style.display = 'none';
+  hi.textContent = text;
+  successMsg.style.display = 'block';
+  successMsg.textContent = '';
+  choiceBlock.style.display = 'block';
+}
+
+switchMode.addEventListener('click', () => {
+  authForm.reset();
+  setMode(!isRegister);
+});
+
+authForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const email = authEmail.value.trim().toLowerCase();
+  const pass = authPass.value;
+  const name = authName.value.trim();
+
+  if(!email || !pass){ showError('Заполните email и пароль'); return; }
+
+  let users = [];
+  try { users = JSON.parse(localStorage.getItem('wt_users') || '[]'); } catch(e){}
+
+  if(isRegister){
+    if(!name){ showError('Введите имя'); return; }
+    if(users.some(u => u.email === email)){ showError('Такой email уже зарегистрирован'); return; }
+    users.push({ name, email, pass });
+    try { localStorage.setItem('wt_users', JSON.stringify(users)); } catch(e){}
+    try { localStorage.setItem('wt_session', email); } catch(e){}
+    showSuccess('Аккаунт создан!');
+  } else {
+    const user = users.find(u => u.email === email && u.pass === pass);
+    if(!user){ showError('Неверный email или пароль'); return; }
+    try { localStorage.setItem('wt_session', email); } catch(e){}
+    showSuccess('Вы вошли');
+  }
+});
+
+// Проверка сессии при загрузке
+try {
+  const s = localStorage.getItem('wt_session');
+  if(s){
+    showSuccess('Вы вошли');
+  } else {
+    setMode(false);
+  }
+} catch(e){
+  setMode(false);
+}
+</script>
+</body>
+</html>

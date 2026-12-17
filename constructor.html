@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WishTime — конструктор приглашений и поздравлений</title>
+
+<meta property="og:title" content="Вам отправлено приглашение через WishTime ✨">
+<meta property="og:description" content="Откройте красивое приглашение, созданное специально для вас">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://via.placeholder.com/600x400/2a1420/f6ead8?text=WishTime">
+<meta name="twitter:card" content="summary_large_image">
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Marck+Script&family=Playfair+Display:wght@400;600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg:#EFE6D8; --panel:#FBF7F0; --panel-2:#F5EEE2;
+    --ink:#33241C; --ink-soft:#6F5B4C;
+    --accent:#6E2233; --accent-2:#8A6650; --line:#DDCEB9;
+    --shadow:0 10px 30px rgba(60,45,25,.08); --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:radial-gradient(1200px 600px at 10% -10%,#efe6d4 0%,transparent 60%),radial-gradient(900px 500px at 110% 10%,#e7dcc4 0%,transparent 55%),var(--bg);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:linear-gradient(180deg,#fff,#fbf6ec);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;box-shadow:0 2px 10px rgba(60,45,25,.04);flex-wrap:wrap;gap:10px}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo img{height:60px;width:auto;display:block;border-radius:8px}
+  .logo .tagline{color:var(--ink-soft);font-size:12px;font-weight:500;max-width:170px;line-height:1.3}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:.2s;font-family:inherit}
+  .btn:hover{border-color:var(--accent-2);color:var(--accent);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(180deg,#8A6650,#6E2233);color:#fff;border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .btn.big{padding:14px 22px;font-size:15px}
+  .user-chip{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px}
+  .user-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#8A6650,#4E3527);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+  main{display:grid;grid-template-columns:400px 1fr;gap:22px;padding:22px;max-width:1500px;margin:0 auto}
+  @media(max-width:1000px){main{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .panel-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--panel-2)}
+  .panel-head h2{margin:0;font-size:15px;font-weight:600}
+  .panel-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 130px);overflow-y:auto}
+  .panel-body::-webkit-scrollbar{width:6px}
+  .panel-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .group{display:flex;flex-direction:column;gap:8px}
+  .group-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700;display:flex;align-items:center;gap:6px}
+  .group-title::before{content:"";width:3px;height:12px;background:var(--accent-2);border-radius:2px}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;padding:7px 10px;border-radius:10px;font-size:13px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px;font-family:inherit}
+  .chip:hover{border-color:var(--accent-2);transform:translateY(-1px)}
+  .chip.active{background:linear-gradient(180deg,#8A6650,#6E2233);color:#fff;border-color:transparent}
+  .select,.input,.textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;color:var(--ink);font-family:inherit}
+  .textarea{resize:vertical;min-height:80px;line-height:1.5}
+  .input:focus,.textarea:focus,.select:focus{outline:none;border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(184,153,106,.15)}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;color:var(--ink-soft);font-weight:500;display:flex;justify-content:space-between}
+  .field label span{color:var(--accent);font-weight:600}
+  .color-slider{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--panel-2);border-radius:10px;border:1px solid var(--line)}
+  .color-slider-head{display:flex;align-items:center;gap:10px}
+  .color-preview{width:44px;height:44px;border-radius:10px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-shrink:0}
+  .color-hex{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:monospace;background:#fff;min-width:0}
+  .slider-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .slider-row label{min-width:14px;font-weight:700}
+  .slider-row label.r{color:#d94040}.slider-row label.g{color:#3aa53a}.slider-row label.b{color:#3a6fd9}
+  .slider-row input[type=range]{flex:1;height:6px;-webkit-appearance:none;background:#ddd;border-radius:3px;outline:none}
+  .slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--accent);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .slider-row input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--accent);cursor:pointer}
+  .slider-row span{min-width:28px;text-align:right;font-family:monospace;color:var(--ink-soft)}
+  .divider{height:1px;background:var(--line);margin:4px 0}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--panel-2);border-radius:10px;border:1px solid var(--line);font-size:13px;cursor:pointer;transition:.15s}
+  .toggle:hover{border-color:var(--accent-2)}
+  .switch{position:relative;width:40px;height:22px;background:#d9d1c1;border-radius:11px;cursor:pointer;transition:.2s;flex-shrink:0}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on{background:linear-gradient(180deg,#8A6650,#6E2233)}
+  .switch.on::after{left:20px}
+  .preview-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px}
+  .preview-stage{width:100%;max-width:680px;display:flex;justify-content:center;align-items:center;background:repeating-conic-gradient(#e8e0cf 0% 25%,#f0e8d6 0% 50%) 0/20px 20px;border-radius:var(--radius);padding:24px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .card{position:relative;overflow:hidden;background:#2a1420;color:#f6ead8;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column}
+  .card.portrait{width:380px;height:520px}
+  .card.landscape{width:540px;height:400px}
+  .card .bg-layer{position:absolute;inset:0;z-index:0}
+  .card .fx-layer{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+  .card .content{position:relative;z-index:2;padding:38px 34px;display:flex;flex-direction:column;gap:10px;height:100%;justify-content:center}
+  .card .top-label{font-size:12px;letter-spacing:5px;text-transform:uppercase;opacity:.85;text-align:center;font-weight:600}
+  .card .names{font-family:Georgia,'Times New Roman',serif;font-size:44px;text-align:center;line-height:1.1;margin:10px 0;font-weight:400}
+  .card .names .amp{font-style:italic;opacity:.85;margin:0 10px;font-size:38px}
+  .card .event{font-size:22px;text-align:center;font-weight:500;letter-spacing:1px;margin-top:4px}
+  .card .meta{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:14px;opacity:.92;margin-top:6px}
+  .card .place{text-align:center;font-size:16px;margin-top:8px;font-style:italic;opacity:.9}
+  .card .wish{text-align:center;font-size:14px;line-height:1.6;margin-top:auto;opacity:.92;padding:0 10px;font-style:italic}
+  .card .extra-text{text-align:center;font-size:13px;line-height:1.5;opacity:.85;padding:0 10px;font-style:italic}
+  .card .dress{text-align:center;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;opacity:.7;margin-top:10px}
+  .card .greet-to{text-align:center;font-size:17px;margin-top:8px;opacity:.9;font-style:italic}
+  .card .greet-sign{text-align:center;font-style:italic;margin-top:auto;opacity:.85;font-size:15px}
+  .card .footer{position:absolute;bottom:8px;left:0;right:0;z-index:3;display:flex;justify-content:center;align-items:center;gap:6px;font-size:10px;opacity:.7;letter-spacing:1px}
+  .card .footer svg{width:16px;height:16px}
+  .card .footer .brand{font-family:Georgia,serif;font-size:13px;letter-spacing:1.5px}
+  /* FX */
+  .fx-sparkles .sparkle{position:absolute;width:4px;height:4px;background:#fff;border-radius:50%;box-shadow:0 0 8px #fff,0 0 16px #ffd9a8;animation:twinkle 2.4s infinite}
+  @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
+  .fx-glow::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 50% 40%,rgba(255,220,170,.35),transparent 55%);z-index:0}
+  .fx-rays{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.04) 0deg 8deg,transparent 8deg 16deg);animation:rotate 30s linear infinite}
+  @keyframes rotate{to{transform:rotate(360deg)}}
+  .fx-stars .star{position:absolute;color:#fff;opacity:.8;animation:drift 4s infinite ease-in-out}
+  @keyframes drift{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(180deg)}}
+  .fx-shimmer{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.1) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 3s infinite}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .fx-corner::before,.fx-corner::after{content:"";position:absolute;width:50px;height:50px;border:1.5px solid rgba(255,255,255,.45);z-index:2}
+  .fx-corner::before{top:16px;left:16px;border-right:none;border-bottom:none}
+  .fx-corner::after{bottom:16px;right:16px;border-left:none;border-top:none}
+  .fx-wreath .wreath{position:absolute;top:26%;left:50%;transform:translateX(-50%);font-size:50px;opacity:.2;color:#fff;letter-spacing:-6px;white-space:nowrap}
+  .fx-halo .halo{position:absolute;top:22%;left:50%;transform:translateX(-50%);width:220px;height:90px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,220,170,.4),transparent 70%);z-index:1;animation:pulse 3s infinite}
+  @keyframes pulse{0%,100%{opacity:.6;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.1)}}
+  .fx-particles .particle{position:absolute;width:3px;height:3px;background:rgba(255,255,255,.7);border-radius:50%;animation:float 5s infinite ease-in-out}
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-22px)}}
+  .fx-confetti .confetti{position:absolute;width:8px;height:14px;top:-20px;animation:fall linear infinite}
+  @keyframes fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(560px) rotate(720deg);opacity:0}}
+  .fx-hearts .heart{position:absolute;color:#ff6b9d;animation:floatUp 5s infinite ease-in;font-size:18px;opacity:.8}
+  @keyframes floatUp{0%{transform:translateY(0) scale(.5);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-560px) scale(1.2);opacity:0}}
+  .fx-snow .snow{position:absolute;color:#fff;animation:snowFall linear infinite;font-size:14px;opacity:.8}
+  @keyframes snowFall{0%{transform:translateY(-20px) translateX(0);opacity:1}100%{transform:translateY(560px) translateX(30px);opacity:0}}
+  .fx-fireworks .fw{position:absolute;width:4px;height:4px;border-radius:50%;animation:fwBurst 2s infinite}
+  @keyframes fwBurst{0%{transform:scale(0);opacity:1;box-shadow:0 0 0 0 currentColor}50%{opacity:1}100%{transform:scale(3);opacity:0;box-shadow:0 0 20px 10px currentColor}}
+  .effects-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .effect-btn{padding:8px 10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:12px;cursor:pointer;transition:.15s;text-align:left;font-family:inherit}
+  .effect-btn:hover{border-color:var(--accent-2);transform:translateY(-1px)}
+  .effect-btn.active{background:linear-gradient(180deg,#8A6650,#6E2233);color:#fff;border-color:transparent}
+  .no-effects-btn{width:100%;padding:10px;border:1.5px dashed var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:13px;color:var(--ink-soft);font-family:inherit;transition:.15s;margin-bottom:6px}
+  .no-effects-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .no-effects-btn.active{background:var(--ink);color:#fff;border-style:solid;border-color:var(--ink)}
+  .hint{font-size:11px;color:var(--ink-soft);font-style:italic;padding:6px 10px;background:var(--panel-2);border-radius:8px;border-left:3px solid var(--accent-2)}
+  .mode-tabs{display:flex;gap:6px;background:var(--panel-2);padding:4px;border-radius:12px;border:1px solid var(--line)}
+  .mode-tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+  .mode-tab.active{background:#fff;color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  .gradient-editor{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--panel-2);border-radius:10px;border:1px solid var(--line)}
+  .gradient-editor .row{align-items:center;display:flex;gap:8px}
+  .gradient-editor label{font-size:12px;color:var(--ink-soft);min-width:70px}
+  .gradient-editor input[type=range]{flex:1}
+  .preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .preset{aspect-ratio:1;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:.15s}
+  .preset:hover{transform:scale(1.05)}
+  .preset.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-2)}
+  .hidden{display:none!important}
+  /* РЕЖИМ ПРОСМОТРА */
+  body.view-mode{
+    background: radial-gradient(ellipse at center, #2a1420 0%, #0a0508 100%) !important;
+    min-height: 100vh; margin: 0; padding: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  body.view-mode header,
+  body.view-mode main { display: none !important; }
+  body.view-mode #viewMode{
+    width: 100%; max-width: 700px;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+  }
+  body.view-mode .view-title{
+    text-align: center; color: #fff !important; font-family: Georgia, serif;
+    font-size: 22px; opacity: .92; max-width: 560px; line-height: 1.4; margin: 0;
+  }
+  body.view-mode .view-title small{
+    display: block; font-size: 12px; opacity: .6; margin-top: 6px;
+    font-family: 'Segoe UI', sans-serif; color: #fff;
+  }
+  body.view-mode .preview-stage{
+    background: transparent !important; border: none !important;
+    box-shadow: none !important; padding: 0 !important; max-width: 100%;
+  }
+  body.view-mode .card{
+    transform: scale(1); max-width: 100%;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  body.view-mode .view-actions{
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    width: 100%; margin-top: 4px;
+  }
+  body.view-mode .view-actions .btn{
+    padding: 12px 20px; font-size: 14px; border-radius: 12px;
+  }
+  body.view-mode .view-actions .btn.ghost{
+    color: #fff !important; border-color: rgba(255,255,255,.35) !important;
+    background: rgba(255,255,255,.06) !important;
+  }
+  body.view-mode .view-actions .btn.ghost:hover{
+    border-color: #fff !important; color: #fff !important;
+    background: rgba(255,255,255,.12) !important;
+  }
+  body.view-mode #viewExtra{
+    max-width: 560px !important; width: 100% !important; margin: 0 auto !important;
+    padding: 24px !important; border-radius: 20px !important;
+    background: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.18) !important;
+    color: #f6ead8 !important; backdrop-filter: blur(10px);
+    box-sizing: border-box;
+  }
+  body.view-mode #viewExtra h3{
+    color: #ffd9a8 !important; font-family: Georgia, serif; font-size: 20px; margin: 0 0 10px !important;
+  }
+  body.view-mode #viewExtra p{
+    color: rgba(246,234,216,.78) !important; font-size: 14px; line-height: 1.5; margin: 0 0 14px !important;
+  }
+  body.view-mode #viewExtra textarea{
+    width: 100% !important; min-height: 100px !important; padding: 12px 14px !important;
+    border-radius: 12px !important; border: 1px solid rgba(255,255,255,.2) !important;
+    background: rgba(0,0,0,.25) !important; color: #f6ead8 !important;
+    font: inherit; box-sizing: border-box; resize: vertical;
+  }
+  body.view-mode #viewExtra textarea::placeholder{ color: rgba(246,234,216,.45); }
+  body.view-mode #viewExtra textarea:focus{ outline: none; border-color: #ffd9a8 !important; }
+  body.view-mode #viewExtra .btn.primary{
+    margin-top: 12px; width: 100%; justify-content: center;
+    padding: 12px 18px; border-radius: 12px;
+    background: linear-gradient(180deg, #8A6650, #6E2233) !important;
+    color: #fff !important; border: none; cursor: pointer; font-size: 15px;
+  }
+  /* Модалки */
+  .modal-bg{position:fixed;inset:0;background:rgba(30,22,15,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.3);position:relative;max-height:90vh;overflow-y:auto}
+  .modal h3{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:8px}
+  .modal .sub{color:var(--ink-soft);font-size:13px;margin:0 0 16px;line-height:1.5}
+  .modal .close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink-soft);line-height:1}
+  .modal .close:hover{color:var(--ink)}
+  .auth-tabs{display:flex;gap:6px;margin-bottom:16px}
+  .auth-tab{flex:1;padding:9px;text-align:center;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .auth-tab.active{background:linear-gradient(180deg,#8A6650,#6E2233);color:#fff;border-color:transparent}
+  .form-err{font-size:12px;color:#c0392b;background:#fdecea;border:1px solid #f5c6c0;padding:8px 12px;border-radius:8px;margin-bottom:10px;display:none}
+  .form-err.show{display:block}
+  .stars-pick{display:flex;gap:4px;font-size:28px;cursor:pointer}
+  .stars-pick .st{color:#d9d1c1;transition:.15s}
+  .stars-pick .st.on{color:#e8a838;transform:scale(1.1)}
+  .fb-success{text-align:center;padding:20px 0}
+  .fb-success .big{font-size:44px}
+  .fb-success h4{margin:10px 0 6px}
+  .fb-success p{color:var(--ink-soft);font-size:14px}
+  .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+  .gal-item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel-2);cursor:pointer;transition:.15s}
+  .gal-item:hover{border-color:var(--accent-2);transform:translateY(-2px);box-shadow:0 6px 16px rgba(60,45,25,.12)}
+  .gal-meta{padding:6px 8px;font-size:11px;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
+  .gal-del{border:none;background:none;color:#c0392b;cursor:pointer;font-size:13px;padding:2px}
+  .gal-empty{text-align:center;color:var(--ink-soft);font-size:14px;padding:30px 10px;grid-column:1/-1}
+  .url-box{display:flex;gap:8px;margin-top:12px}
+  .url-box input{flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-family:monospace;min-width:0}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#33241C;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:200;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .fb-fab{position:fixed;bottom:24px;right:24px;z-index:60;background:linear-gradient(135deg,#8A6650,#4E3527);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(60,45,25,.35);display:flex;align-items:center;gap:8px;font-family:inherit;transition:.2s}
+  .fb-fab:hover{transform:translateY(-2px) scale(1.03)}
+  .fb-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .fb-item{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+  .fb-item .who{font-weight:600;color:var(--accent);display:flex;justify-content:space-between}
+  .fb-item .msg{margin-top:4px;color:var(--ink-soft);line-height:1.4}
+  .fb-item .rate{color:#e8a838}
+  .auth-logo{width:100%;max-width:260px;display:block;margin:0 auto 14px;border-radius:10px}
+  .share-tabs{display:flex;gap:6px;margin-bottom:14px}
+  .share-tab{flex:1;padding:8px;text-align:center;border-radius:8px;border:1px solid var(--line);cursor:pointer;font-size:13px;font-weight:600;transition:.15s}
+  .share-tab.active{background:linear-gradient(180deg,#8A6650,#6E2233);color:#fff;border-color:transparent}
+  .email-form{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .email-form input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+  .email-form textarea{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;min-height:80px;resize:vertical}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" style="color:inherit;font-weight:600">← На главную</a>
+  <div class="logo">
+    <img src="logo.jpg" alt="WishTime" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block'">
+    <svg id="logoFallback" style="display:none" width="200" height="74" viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="lgRose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f9dde1"/><stop offset="1" stop-color="#d99aa6"/></linearGradient>
+        <radialGradient id="lgStar" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset="55%" stop-color="#f3c6cf"/><stop offset="100%" stop-color="#c98a97"/></radialGradient>
+      </defs>
+      <path d="M160 6 Q163 40 196 44 Q163 48 160 82 Q157 48 124 44 Q157 40 160 6 Z" fill="url(#lgStar)"/>
+      <text x="160" y="112" text-anchor="middle" font-family="Georgia,serif" font-size="46" fill="url(#lgRose)">WishTime</text>
+    </svg>
+    <div class="tagline">конструктор приглашений и поздравлений</div>
+  </div>
+  <div class="top-actions">
+    <div id="authArea" style="display:flex;gap:8px;align-items:center"></div>
+    <button class="btn" onclick="openGallery()">🖼️ Мои открытки</button>
+    <button class="btn" onclick="openFeedback()">💬 Обратная связь</button>
+    <button class="btn ghost" onclick="randomize()">🎲 Стиль</button>
+    <button class="btn" onclick="resetAll()">↺ Сброс</button>
+    <button class="btn primary" onclick="saveCard()">💾 Сохранить</button>
+    <button class="btn primary" onclick="downloadPNG()">⬇ PNG</button>
+    <button class="btn" onclick="openShare()">📤 Отправить</button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <div class="panel-head"><h2>Настройки открытки</h2></div>
+    <div class="panel-body">
+      <div class="group">
+        <div class="group-title">Режим</div>
+        <div class="mode-tabs">
+          <div class="mode-tab active" data-mode="invite" onclick="setMode('invite')">📨 Приглашение</div>
+          <div class="mode-tab" data-mode="greet" onclick="setMode('greet')">💌 Поздравление</div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Повод</div>
+        <select class="select" id="occasion" onchange="onOccasionChange()">
+          <option>🎂 День рождения</option><option>💍 Свадьба</option><option>🎊 Юбилей</option>
+          <option>🎓 Выпускной</option><option>💼 Корпоратив</option><option>🕊️ Крестины</option>
+          <option>🎄 Новый год</option><option>🥂 Девичник</option><option>🎉 Годовщина</option>
+          <option>🌸 8 Марта</option><option>👶 День рождения ребёнка</option>
+          <option>🎃 Хэллоуин</option><option>💝 День святого Валентина</option>
+        </select>
+        <div class="hint">Выберите повод — пожелание подставится автоматически</div>
+      </div>
+      <div class="group">
+        <div class="group-title">Формат</div>
+        <div class="row">
+          <div class="chip active" data-fmt="portrait" onclick="setFmt(this,'portrait')">📕 Книжный 3:4</div>
+          <div class="chip" data-fmt="landscape" onclick="setFmt(this,'landscape')">📗 Альбомный 4:3</div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Фон открытки</div>
+        <div class="row">
+          <div class="chip active" data-bg="preset" onclick="setBgMode(this,'preset')">🎨 Пресеты</div>
+          <div class="chip" data-bg="solid" onclick="setBgMode(this,'solid')">⬛ Цвет</div>
+          <div class="chip" data-bg="gradient" onclick="setBgMode(this,'gradient')">🌈 Градиент</div>
+          <div class="chip" data-bg="image" onclick="setBgMode(this,'image')">🖼️ Фото</div>
+        </div>
+        <div id="bgPreset" class="preset-grid">
+          <div class="preset active" style="background:linear-gradient(135deg,#2a1420,#6b2d4a)" data-p="0" onclick="setPreset(this,0)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#1a1430,#4a2d6b)" data-p="1" onclick="setPreset(this,1)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#3a1a1a,#8b3a3a)" data-p="2" onclick="setPreset(this,2)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#0f1a2e,#2d4a7b)" data-p="3" onclick="setPreset(this,3)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#2a1f14,#6b4f2d)" data-p="4" onclick="setPreset(this,4)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#1a2a1f,#2d6b4a)" data-p="5" onclick="setPreset(this,5)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#f4e4c1,#d4a574)" data-p="6" onclick="setPreset(this,6)"></div>
+          <div class="preset" style="background:linear-gradient(135deg,#f0d4e8,#c48ba8)" data-p="7" onclick="setPreset(this,7)"></div>
+        </div>
+        <div id="bgSolid" class="hidden">
+          <div class="color-slider">
+            <div class="color-slider-head">
+              <div class="color-preview" id="solidPreview" style="background:#2a1420"></div>
+              <input class="color-hex" id="solidHex" value="#2a1420" oninput="syncHex('solid',this.value)">
+            </div>
+            <div class="slider-row"><label class="r">R</label><input type="range" id="solidR" min="0" max="255" value="42" oninput="sliderToColor('solid')"><span id="solidRVal">42</span></div>
+            <div class="slider-row"><label class="g">G</label><input type="range" id="solidG" min="0" max="255" value="20" oninput="sliderToColor('solid')"><span id="solidGVal">20</span></div>
+            <div class="slider-row"><label class="b">B</label><input type="range" id="solidB" min="0" max="255" value="32" oninput="sliderToColor('solid')"><span id="solidBVal">32</span></div>
+          </div>
+        </div>
+        <div id="bgGradient" class="hidden">
+          <div class="gradient-editor">
+            <div class="row"><label>Угол</label><input type="range" id="gradAngle" min="0" max="360" value="135" oninput="updateGradAngle()"><span id="gradAngleVal">135°</span></div>
+            <div class="row"><label>Цвет 1</label><div class="color-preview" id="gc1Preview" style="background:#2a1420;width:32px;height:32px"></div><input type="color" id="gradC1" value="#2a1420" oninput="update()"></div>
+            <div class="row"><label>Цвет 2</label><div class="color-preview" id="gc2Preview" style="background:#6b2d4a;width:32px;height:32px"></div><input type="color" id="gradC2" value="#6b2d4a" oninput="update()"></div>
+            <div class="row"><label>Цвет 3</label><input type="checkbox" id="gradC3on" onchange="update()"><label style="min-width:auto">включить</label><input type="color" id="gradC3" value="#ffffff" oninput="update()"></div>
+            <div class="row"><label>Тип</label><select class="select" id="gradType" onchange="update()" style="flex:1"><option value="linear">Линейный</option><option value="radial">Радиальный</option></select></div>
+          </div>
+        </div>
+        <div id="bgImage" class="hidden">
+          <label class="btn" style="justify-content:center;width:100%">📤 Загрузить фото<input type="file" accept="image/*" style="display:none" onchange="loadBgImage(event)"></label>
+          <div class="row">
+            <div class="chip active" data-fit="cover" onclick="setFit(this,'cover')">Заполнить</div>
+            <div class="chip" data-fit="contain" onclick="setFit(this,'contain')">Вписать</div>
+          </div>
+          <button class="btn ghost" onclick="clearBgImage()" style="font-size:12px;width:100%">✕ Убрать фото</button>
+          <div class="hint">⚠️ Фото-фон не включается в ссылку (слишком большой). Для отправки с фото используйте PNG</div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Спецэффекты</div>
+        <button class="no-effects-btn" id="noFxBtn" onclick="clearAllFx()">✕ Без эффектов</button>
+        <div class="effects-grid">
+          <button class="effect-btn" data-fx="sparkles" onclick="toggleFxBtn(this)">✨ Живые искры</button>
+          <button class="effect-btn" data-fx="confetti" onclick="toggleFxBtn(this)">🎊 Конфетти</button>
+          <button class="effect-btn" data-fx="hearts" onclick="toggleFxBtn(this)">💖 Сердечки</button>
+          <button class="effect-btn" data-fx="snow" onclick="toggleFxBtn(this)">❄️ Снежинки</button>
+          <button class="effect-btn" data-fx="fireworks" onclick="toggleFxBtn(this)">🎆 Фейерверк</button>
+          <button class="effect-btn" data-fx="halo" onclick="toggleFxBtn(this)">💫 Сияние</button>
+          <button class="effect-btn" data-fx="glow" onclick="toggleFxBtn(this)">🌟 Свечение</button>
+          <button class="effect-btn" data-fx="stars" onclick="toggleFxBtn(this)">⭐ Звёзды</button>
+          <button class="effect-btn" data-fx="particles" onclick="toggleFxBtn(this)">✨ Частицы</button>
+          <button class="effect-btn" data-fx="shimmer" onclick="toggleFxBtn(this)">🌊 Перелив</button>
+          <button class="effect-btn" data-fx="rays" onclick="toggleFxBtn(this)">☀️ Лучи</button>
+          <button class="effect-btn" data-fx="wreath" onclick="toggleFxBtn(this)">🌿 Венок</button>
+          <button class="effect-btn" data-fx="corner" onclick="toggleFxBtn(this)">◈ Рамка</button>
+        </div>
+        <div class="divider"></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><span>❦ «&» между именами</span><div class="switch on" id="fxAmp"></div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><span>👗 Дресс-код</span><div class="switch on" id="fxDress"></div></div>
+        <div class="toggle" onclick="toggleSwitch(this)"><span>✦ Логотип WishTime на открытке</span><div class="switch on" id="fxLogo"></div></div>
+      </div>
+      <div class="group">
+        <div class="group-title">Текст</div>
+        <div class="field">
+          <label>Шрифт</label>
+          <select class="select" id="fontFamily" onchange="update()">
+            <option value="'Segoe UI', system-ui, sans-serif">Без засечек (Segoe UI)</option>
+            <option value="Georgia, 'Times New Roman', serif">С засечками (Georgia)</option>
+            <option value="'Times New Roman', serif">Классический (Times New Roman)</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="Verdana, sans-serif">Verdana</option>
+            <option value="'Courier New', monospace">Моноширинный (Courier New)</option>
+            <option value="'Pacifico', cursive">Рукописный (Pacifico)</option>
+            <option value="'Marck Script', cursive">Каллиграфический (Marck Script)</option>
+            <option value="'Playfair Display', serif">Элегантный (Playfair Display)</option>
+            <option value="'Montserrat', sans-serif">Современный (Montserrat)</option>
+          </select>
+        </div>
+        <div class="field"><label>Надпись сверху <span id="topLabelLen"></span></label><input class="input" id="topLabel" maxlength="40" value="ПРИГЛАШЕНИЕ" oninput="update()"></div>
+        <div class="field"><label>Имя 1</label><input class="input" id="name1" value="Анна" oninput="update()"></div>
+        <div class="field"><label>Имя 2 (необязательно)</label><input class="input" id="name2" value="Михаил" oninput="update()"></div>
+        <div class="field" id="greetToField" style="display:none"><label>Кому (обращение — пишите сами)</label><input class="input" id="greetTo" value="дорогая Анна" oninput="update()"></div>
+        <div class="field"><label>Заголовок / событие <span id="eventLen"></span></label><input class="input" id="event" maxlength="40" value="День рождения" oninput="update()"></div>
+        <div class="field"><label>Дата</label><input class="input" id="date" value="1 января 2026" oninput="update()"></div>
+        <div class="field"><label>Время</label><input class="input" id="time" value="18:00" oninput="update()"></div>
+        <div class="field"><label>Место <span id="placeLen"></span></label><input class="input" id="place" maxlength="80" value="Ресторан «Огни»" oninput="update()"></div>
+        <div class="field"><label>Текст-пожелание <span id="wishLen"></span></label><textarea class="textarea" id="wish" maxlength="200" oninput="update()"></textarea></div>
+        <div class="field"><label>Дополнительный текст <span id="extraTextLen"></span></label><textarea class="textarea" id="extraText" maxlength="200" oninput="update()"></textarea></div>
+        <div class="field"><label>Дресс-код (необязательно)</label><input class="input" id="dress" value="" oninput="update()"></div>
+        <div class="field" id="greetSignField" style="display:none"><label>Подпись (от кого)</label><input class="input" id="greetSign" value="С любовью, Анна и Михаил" oninput="update()"></div>
+        <div class="field" id="greetWishField" style="display:none"><label>Вишлист (что хочется в подарок)</label><textarea class="textarea" id="greetWish" placeholder="Например: книги, настольные игры, сертификат в спа…" oninput="update()"></textarea></div>
+      </div>
+      <div class="group">
+        <div class="group-title">Цвет текста</div>
+        <div class="color-slider">
+          <div class="color-slider-head">
+            <div class="color-preview" id="textPreview" style="background:#f6ead8"></div>
+            <input class="color-hex" id="textHex" value="#f6ead8" oninput="syncHex('text',this.value)">
+          </div>
+          <div class="slider-row"><label class="r">R</label><input type="range" id="textR" min="0" max="255" value="246" oninput="sliderToColor('text')"><span id="textRVal">246</span></div>
+          <div class="slider-row"><label class="g">G</label><input type="range" id="textG" min="0" max="255" value="234" oninput="sliderToColor('text')"><span id="textGVal">234</span></div>
+          <div class="slider-row"><label class="b">B</label><input type="range" id="textB" min="0" max="255" value="216" oninput="sliderToColor('text')"><span id="textBVal">216</span></div>
+        </div>
+      </div>
+      <div class="group">
+        <div class="group-title">Цвет акцента</div>
+        <div class="color-slider">
+          <div class="color-slider-head">
+            <div class="color-preview" id="accentPreview" style="background:#ffd9a8"></div>
+            <input class="color-hex" id="accentHex" value="#ffd9a8" oninput="syncHex('accent',this.value)">
+          </div>
+          <div class="slider-row"><label class="r">R</label><input type="range" id="accentR" min="0" max="255" value="255" oninput="sliderToColor('accent')"><span id="accentRVal">255</span></div>
+          <div class="slider-row"><label class="g">G</label><input type="range" id="accentG" min="0" max="255" value="217" oninput="sliderToColor('accent')"><span id="accentGVal">217</span></div>
+          <div class="slider-row"><label class="b">B</label><input type="range" id="accentB" min="0" max="255" value="168" oninput="sliderToColor('accent')"><span id="accentBVal">168</span></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Предпросмотр</h2><div style="font-size:12px;color:var(--ink-soft)">Живое обновление</div></div>
+    <div class="preview-wrap">
+      <div class="preview-stage">
+        <div class="card portrait" id="card">
+          <div class="bg-layer" id="bgLayer"></div>
+          <div class="fx-layer" id="fxLayer"></div>
+          <div class="content" id="cardContent"></div>
+          <div class="footer" id="cardFooter"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- РЕЖИМ ПРОСМОТРА -->
+<div id="viewMode" class="hidden">
+  <div class="view-title" id="viewTitle"></div>
+  <div class="preview-stage" id="viewStage">
+    <div class="card portrait" id="viewCard">
+      <div class="bg-layer"></div>
+      <div class="fx-layer"></div>
+      <div class="content"></div>
+      <div class="footer"></div>
+    </div>
+  </div>
+  <div class="view-actions">
+    <button class="btn primary big" onclick="downloadPNG()">⬇ Скачать PNG</button>
+    <button class="btn big" onclick="openShare()">📤 Отправить</button>
+    <button class="btn big ghost" id="createOwnBtn" onclick="goToEditor()">✨ Создать своё поздравление</button>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div class="modal-bg" id="authModal">
+  <div class="modal" style="max-width:430px">
+    <button class="close" onclick="closeModal('authModal')">×</button>
+    <img class="auth-logo" src="logo.jpg" alt="" onerror="this.style.display='none'">
+    <h3>👤 Добро пожаловать в WishTime</h3>
+    <p class="sub">Войдите или зарегистрируйтесь, чтобы сохранять открытки в своём профиле.</p>
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-auth="login" onclick="setAuthTab('login')">Вход</div>
+      <div class="auth-tab" data-auth="reg" onclick="setAuthTab('reg')">Регистрация</div>
+    </div>
+    <div class="form-err" id="authErr"></div>
+    <form id="authForm" onsubmit="event.preventDefault();doAuth()">
+      <div class="field" id="regNameField" style="margin-bottom:10px;display:none"><label>Имя</label><input class="input" id="regName" placeholder="Как вас зовут?" autocomplete="name"></div>
+      <div class="field" style="margin-bottom:10px"><label>Email</label><input class="input" id="authEmail" type="email" name="email" autocomplete="username" placeholder="you@mail.ru"></div>
+      <div class="field" style="margin-bottom:14px"><label>Пароль</label><input class="input" id="authPass" type="password" name="password" autocomplete="current-password" placeholder="Минимум 4 символа"></div>
+      <button class="btn primary" style="width:100%;justify-content:center" id="authSubmit" type="submit">Войти</button>
+    </form>
+    <button class="btn ghost" style="width:100%;justify-content:center;margin-top:8px" onclick="closeModal('authModal');toast('👀 Гостевой режим — сохранение отключено')">Продолжить как гость</button>
+  </div>
+</div>
+
+<!-- GALLERY -->
+<div class="modal-bg" id="galleryModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('galleryModal')">×</button>
+    <h3>🖼️ Мои открытки</h3>
+    <p class="sub">Нажмите на открытку, чтобы загрузить её в редактор.</p>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div class="modal-bg" id="fbModal">
+  <div class="modal" style="max-width:480px">
+    <button class="close" onclick="closeModal('fbModal')">×</button>
+    <div id="fbForm">
+      <h3>💬 Обратная связь</h3>
+      <p class="sub">Расскажите, что понравилось или что улучшить — мы читаем все отзывы!</p>
+      <div class="field" style="margin-bottom:10px"><label>Ваше имя</label><input class="input" id="fbName" placeholder="Имя"></div>
+      <div class="field" style="margin-bottom:10px"><label>Email (необязательно)</label><input class="input" id="fbEmail" type="email" placeholder="you@mail.ru"></div>
+      <div class="field" style="margin-bottom:10px"><label>Оценка</label>
+        <div class="stars-pick" id="starsPick">
+          <span class="st" data-v="1">★</span><span class="st" data-v="2">★</span><span class="st" data-v="3">★</span><span class="st" data-v="4">★</span><span class="st" data-v="5">★</span>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px"><label>Сообщение</label><textarea class="textarea" id="fbMsg" placeholder="Ваши впечатления, идеи, пожелания..."></textarea></div>
+      <button class="btn primary" style="width:100%;justify-content:center" onclick="sendFeedback()">📨 Отправить</button>
+      <div class="fb-list" id="fbList"></div>
+    </div>
+    <div class="fb-success hidden" id="fbSuccess">
+      <div class="big">🎉</div>
+      <h4>Спасибо за ваш отзыв!</h4>
+      <p>Мы обязательно учтём ваше мнение, чтобы сделать WishTime ещё лучше.</p>
+      <button class="btn" style="margin-top:14px" onclick="closeModal('fbModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="modal-bg" id="shareModal">
+  <div class="modal" style="max-width:520px">
+    <button class="close" onclick="closeModal('shareModal')">×</button>
+    <h3 id="shareTitle">📤 Отправить</h3>
+    <p class="sub" id="shareSub">Выберите удобный способ — скопируйте ссылку или отправьте на email.</p>
+    <div class="share-tabs">
+      <div class="share-tab active" data-st="link" onclick="setShareTab('link')">🔗 Ссылка</div>
+      <div class="share-tab" data-st="email" onclick="setShareTab('email')">✉️ Email</div>
+    </div>
+    <div id="shareLinkPanel">
+      <div class="url-box"><input id="shareUrl" readonly><button class="btn primary" onclick="copyShare()">📋 Копировать</button></div>
+      <div class="hint" id="shareNote" style="margin-top:10px;display:none">ℹ️ Фото-фон не включён в ссылку (слишком большой). Для отправки с фото используйте «Скачать PNG».</div>
+    </div>
+    <div id="shareEmailPanel" class="hidden">
+      <div class="email-form">
+        <input type="email" id="shareEmailTo" placeholder="Email получателя">
+        <input type="text" id="shareEmailSubject" placeholder="Тема письма">
+        <textarea id="shareEmailBody" placeholder="Текст сообщения"></textarea>
+        <button class="btn primary" onclick="sendEmailShare()">✉️ Отправить на email</button>
+      </div>
+      <div class="hint" style="margin-top:10px">Откроется ваш почтовый клиент с готовым письмом и ссылкой.</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Готово!</div>
+
+<script>
+/* ===== УТИЛИТЫ ===== */
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2400)}
+function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return{r:parseInt(h.substr(0,2),16),g:parseInt(h.substr(2,2),16),b:parseInt(h.substr(4,2),16)}}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(x=>Math.max(0,Math.min(255,x|0)).toString(16).padStart(2,'0')).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function closeModal(id){$(id).classList.remove('show')}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+
+/* ===== ДАННЫЕ ===== */
+const PRESETS=[
+  {bg:'linear-gradient(135deg,#2a1420,#6b2d4a)',text:'#f6ead8',accent:'#ffd9a8'},
+  {bg:'linear-gradient(135deg,#1a1430,#4a2d6b)',text:'#f0e8ff',accent:'#d4b8ff'},
+  {bg:'linear-gradient(135deg,#3a1a1a,#8b3a3a)',text:'#ffe8e0',accent:'#ffb8a8'},
+  {bg:'linear-gradient(135deg,#0f1a2e,#2d4a7b)',text:'#e0ecff',accent:'#a8c8ff'},
+  {bg:'linear-gradient(135deg,#2a1f14,#6b4f2d)',text:'#f6ead8',accent:'#ffd9a8'},
+  {bg:'linear-gradient(135deg,#1a2a1f,#2d6b4a)',text:'#e0f6e8',accent:'#a8ffd4'},
+  {bg:'linear-gradient(135deg,#f4e4c1,#d4a574)',text:'#3a2a1a',accent:'#8b6f4e'},
+  {bg:'linear-gradient(135deg,#f0d4e8,#c48ba8)',text:'#3a1a2a',accent:'#8b4e6f'},
+];
+const WISHES={
+ '🎂 День рождения':'Пусть этот день будет наполнен радостью, улыбками и тёплыми словами! Счастья, здоровья и исполнения самых заветных желаний!',
+ '💍 Свадьба':'С любовью и радостью приглашаем вас разделить с нами самый важный день. Ваше присутствие — лучший подарок!',
+ '🎊 Юбилей':'Приглашаем отпраздновать вместе знаменательную дату! Пусть вечер будет полон тепла, воспоминаний и искренних улыбок.',
+ '🎓 Выпускной':'Поздравляем с окончанием важного этапа! Приглашаем разделить радость этого достижения и провести незабываемый вечер.',
+ '💼 Корпоратив':'Приглашаем на праздничный вечер! Давайте вместе подведём итоги года и отлично отдохнём в кругу коллег.',
+ '🕊️ Крестины':'С радостью приглашаем вас на торжество крестин! Ваше присутствие и молитвы — бесценный подарок для нашего малыша.',
+ '🎄 Новый год':'Приглашаем встретить Новый год в тёплой компании! Пусть вечер подарит волшебство, радость и надежды на лучшее.',
+ '🥂 Девичник':'Приглашаем на самый весёлый девичник! Много смеха, танцев и незабываемых моментов перед свадьбой!',
+ '🎉 Годовщина':'Приглашаем отпраздновать нашу годовщину! Спасибо, что вы есть в нашей жизни — вспомним лучшие моменты вместе.',
+ '🌸 8 Марта':'Поздравляем с прекрасным весенним праздником! Цветов, улыбок, внимания и исполнения всех желаний!',
+ '👶 День рождения ребёнка':'Приглашаем на день рождения нашего малыша! Будет весело, ярко и по-настоящему по-детски радостно!',
+ '🎃 Хэллоуин':'Приглашаем на самую страшную и весёлую вечеринку года! Костюмы обязательны, тыквы гарантированы!',
+ '💝 День святого Валентина':'Приглашаем на романтический вечер! Пусть этот день будет полон любви, тепла и самых нежных моментов.',
+};
+function fxPos(seed,n){const a=[];for(let i=0;i<n;i++)a.push({l:((seed*97+i*53)%100),t:((seed*31+i*71)%100),d:((i*17)%20)/10,s:8+(i*13%16)});return a}
+const POS_SPARK=fxPos(1,25),POS_STAR=fxPos(2,15),POS_PART=fxPos(3,18),POS_CONF=fxPos(4,30),POS_HEART=fxPos(5,15),POS_SNOW=fxPos(6,25),POS_FW=fxPos(7,8);
+
+const state={
+  mode:'invite',tpl:'elegant',fmt:'portrait',occasion:'🎂 День рождения',
+  bgMode:'preset',preset:0,solidColor:'#2a1420',
+  gradAngle:135,gradC1:'#2a1420',gradC2:'#6b2d4a',gradC3:'#ffffff',gradC3on:false,gradType:'linear',
+  bgImage:null,bgFit:'cover',
+  fx:{sparkles:false,confetti:false,hearts:false,snow:false,fireworks:false,halo:false,glow:false,stars:false,particles:false,shimmer:false,rays:false,wreath:false,corner:false,amp:true,dress:true,logo:true},
+  topLabel:'ПРИГЛАШЕНИЕ',name1:'Анна',name2:'Михаил',event:'День рождения',
+  date:'1 января 2026',time:'18:00',place:'Ресторан «Огни»',wish:WISHES['🎂 День рождения'],
+  extraText:'',dress:'',greetTo:'дорогая Анна',greetSign:'С любовью, Анна и Михаил',greetWish:'',
+  textColor:'#f6ead8',accentColor:'#ffd9a8',
+  fontFamily:"'Segoe UI', system-ui, sans-serif"
+};
+
+/* ===== ЦВЕТОВЫЕ ПОЛЗУНКИ ===== */
+function sliderToColor(k){
+  const r=+$(k+'R').value,g=+$(k+'G').value,b=+$(k+'B').value;
+  $(k+'RVal').textContent=r;$(k+'GVal').textContent=g;$(k+'BVal').textContent=b;
+  const hex=rgbToHex(r,g,b);
+  $(k+'Hex').value=hex;$(k+'Preview').style.background=hex;
+  if(k==='solid')state.solidColor=hex;
+  if(k==='text')state.textColor=hex;
+  if(k==='accent')state.accentColor=hex;
+  update();
+}
+function syncHex(k,v){
+  if(!/^#[0-9a-f]{6}$/i.test(v))return;
+  const rgb=hexToRgb(v);
+  $(k+'R').value=rgb.r;$(k+'G').value=rgb.g;$(k+'B').value=rgb.b;
+  $(k+'RVal').textContent=rgb.r;$(k+'GVal').textContent=rgb.g;$(k+'BVal').textContent=rgb.b;
+  $(k+'Preview').style.background=v;
+  if(k==='solid')state.solidColor=v;
+  if(k==='text')state.textColor=v;
+  if(k==='accent')state.accentColor=v;
+  update();
+}
+function setColorGroup(k,hex){
+  const rgb=hexToRgb(hex);
+  $(k+'R').value=rgb.r;$(k+'G').value=rgb.g;$(k+'B').value=rgb.b;
+  $(k+'RVal').textContent=rgb.r;$(k+'GVal').textContent=rgb.g;$(k+'BVal').textContent=rgb.b;
+  $(k+'Hex').value=hex;$(k+'Preview').style.background=hex;
+}
+
+/* ===== ТЕКСТЫ ДЛЯ РЕЖИМА ===== */
+function updateShareTexts(){
+  const isGreet=state.mode==='greet';
+  $('shareTitle').textContent=isGreet?'📤 Отправить поздравление':'📤 Отправить';
+  $('shareSub').textContent='Выберите удобный способ — скопируйте ссылку или отправьте на email.';
+}
+
+/* ===== УПРАВЛЕНИЕ ===== */
+function setMode(m){
+  state.mode=m;
+  document.querySelectorAll('.mode-tab').forEach(el=>el.classList.toggle('active',el.dataset.mode===m));
+  $('greetToField').style.display=m==='greet'?'flex':'none';
+  $('greetSignField').style.display=m==='greet'?'flex':'none';
+  $('greetWishField').style.display=m==='greet'?'flex':'none';
+  $('topLabel').value=m==='greet'?'ПОЗДРАВЛЕНИЕ':'ПРИГЛАШЕНИЕ';
+  $('event').value=m==='greet'?'С Днём Рождения!':'День рождения';
+  updateShareTexts();
+  update();
+}
+function setTpl(el,v){state.tpl=v;document.querySelectorAll('#templateRow .chip').forEach(c=>c.classList.toggle('active',c.dataset.tpl===v));update()}
+function setFmt(el,v){state.fmt=v;document.querySelectorAll('[data-fmt]').forEach(c=>c.classList.toggle('active',c.dataset.fmt===v));update()}
+function setBgMode(el,v){
+  state.bgMode=v;
+  document.querySelectorAll('[data-bg]').forEach(c=>c.classList.toggle('active',c.dataset.bg===v));
+  ['bgPreset','bgSolid','bgGradient','bgImage'].forEach(id=>$(id).classList.add('hidden'));
+  $('bg'+v[0].toUpperCase()+v.slice(1)).classList.remove('hidden');
+  update();
+}
+function setPreset(el,i){state.preset=i;document.querySelectorAll('.preset').forEach(p=>p.classList.toggle('active',+p.dataset.p===i));update()}
+function setFit(el,v){state.bgFit=v;document.querySelectorAll('[data-fit]').forEach(c=>c.classList.toggle('active',c.dataset.fit===v));update()}
+function toggleFxBtn(btn){const fx=btn.dataset.fx;state.fx[fx]=!state.fx[fx];btn.classList.toggle('active',state.fx[fx]);updateNoFxBtn();update()}
+function toggleSwitch(el){const sw=el.querySelector('.switch');sw.classList.toggle('on');state.fx[sw.id.replace('fx','').toLowerCase()]=sw.classList.contains('on');update()}
+function clearAllFx(){['sparkles','confetti','hearts','snow','fireworks','halo','glow','stars','particles','shimmer','rays','wreath','corner'].forEach(k=>state.fx[k]=false);document.querySelectorAll('.effect-btn').forEach(b=>b.classList.remove('active'));updateNoFxBtn();update();toast('✨ Все эффекты отключены')}
+function updateNoFxBtn(){const any=['sparkles','confetti','hearts','snow','fireworks','halo','glow','stars','particles','shimmer','rays','wreath','corner'].some(k=>state.fx[k]);$('noFxBtn').classList.toggle('active',!any)}
+function onOccasionChange(){const o=$('occasion').value;state.occasion=o;if(WISHES[o])$('wish').value=WISHES[o];update()}
+function updateGradAngle(){$('gradAngleVal').textContent=$('gradAngle').value+'°';update()}
+function loadBgImage(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{state.bgImage=ev.target.result;update()};r.readAsDataURL(f)}
+function clearBgImage(){state.bgImage=null;update()}
+function buildBg(){
+  if(state.bgMode==='preset')return PRESETS[state.preset].bg;
+  if(state.bgMode==='solid')return state.solidColor;
+  if(state.bgMode==='gradient'){
+    const c3=state.gradC3on?`, ${state.gradC3}`:'';
+    return state.gradType==='radial'
+      ?`radial-gradient(circle at 50% 50%, ${state.gradC1}, ${state.gradC2}${c3})`
+      :`linear-gradient(${state.gradAngle}deg, ${state.gradC1}, ${state.gradC2}${c3})`;
+  }
+  if(state.bgMode==='image'&&state.bgImage)return `url(${state.bgImage}) center/${state.bgFit==='cover'?'cover':'contain'} no-repeat`;
+  return PRESETS[state.preset].bg;
+}
+
+/* ===== РЕНДЕР ===== */
+function renderCard(cardEl,contentEl,bgEl,fxEl,footerEl){
+  cardEl.className='card '+state.fmt;
+  cardEl.style.color=state.textColor;
+  cardEl.style.fontFamily=state.fontFamily;
+  bgEl.style.background=buildBg();
+  fxEl.innerHTML='';fxEl.className='fx-layer';
+  if(state.fx.sparkles){fxEl.classList.add('fx-sparkles');POS_SPARK.forEach(p=>{const s=document.createElement('div');s.className='sparkle';s.style.left=p.l+'%';s.style.top=p.t+'%';s.style.animationDelay=p.d+'s';fxEl.appendChild(s)})}
+  if(state.fx.stars){fxEl.classList.add('fx-stars');POS_STAR.forEach((p,i)=>{const s=document.createElement('div');s.className='star';s.textContent=['✦','✧','⋆','✶','✷'][i%5];s.style.left=p.l+'%';s.style.top=p.t+'%';s.style.fontSize=p.s+'px';s.style.animationDelay=p.d+'s';fxEl.appendChild(s)})}
+  if(state.fx.particles){fxEl.classList.add('fx-particles');POS_PART.forEach(p=>{const d=document.createElement('div');d.className='particle';d.style.left=p.l+'%';d.style.top=p.t+'%';d.style.animationDelay=p.d+'s';fxEl.appendChild(d)})}
+  if(state.fx.confetti){fxEl.classList.add('fx-confetti');const cols=['#ff6b9d','#ffd93d','#6bcb77','#4d96ff','#ff6b6b','#c48ba8'];POS_CONF.forEach((p,i)=>{const c=document.createElement('div');c.className='confetti';c.style.left=p.l+'%';c.style.background=cols[i%cols.length];c.style.animationDelay=p.d+'s';fxEl.appendChild(c)})}
+  if(state.fx.hearts){fxEl.classList.add('fx-hearts');POS_HEART.forEach(p=>{const h=document.createElement('div');h.className='heart';h.textContent='❤';h.style.left=p.l+'%';h.style.bottom='0';h.style.animationDelay=p.d+'s';h.style.fontSize=p.s+'px';fxEl.appendChild(h)})}
+  if(state.fx.snow){fxEl.classList.add('fx-snow');POS_SNOW.forEach(p=>{const s=document.createElement('div');s.className='snow';s.textContent='❄';s.style.left=p.l+'%';s.style.top='-20px';s.style.animationDelay=p.d+'s';s.style.fontSize=p.s+'px';fxEl.appendChild(s)})}
+  if(state.fx.fireworks){fxEl.classList.add('fx-fireworks');const cols=['#ff6b9d','#ffd93d','#6bcb77','#4d96ff','#ff6b6b'];POS_FW.forEach((p,i)=>{const f=document.createElement('div');f.className='fw';f.style.left=p.l+'%';f.style.top=p.t+'%';f.style.color=cols[i%cols.length];f.style.background=cols[i%cols.length];f.style.animationDelay=p.d+'s';fxEl.appendChild(f)})}
+  if(state.fx.glow)fxEl.classList.add('fx-glow');
+  if(state.fx.rays)fxEl.classList.add('fx-rays');
+  if(state.fx.shimmer)fxEl.classList.add('fx-shimmer');
+  if(state.fx.corner)fxEl.classList.add('fx-corner');
+  if(state.fx.wreath){fxEl.classList.add('fx-wreath');const w=document.createElement('div');w.className='wreath';w.textContent='❦ ❦ ❦';fxEl.appendChild(w)}
+  if(state.fx.halo){fxEl.classList.add('fx-halo');const h=document.createElement('div');h.className='halo';fxEl.appendChild(h)}
+
+  const isGreet=state.mode==='greet';
+  const showAmp=state.fx.amp&&state.name1&&state.name2;
+  const namesHtml=esc(state.name1)+(showAmp?` <span class="amp" style="color:${state.accentColor}">&</span> `+esc(state.name2):(state.name2?' · '+esc(state.name2):''));
+  let html='';
+  if(state.topLabel)html+=`<div class="top-label" style="color:${state.accentColor}">${esc(state.topLabel)}</div>`;
+  if(isGreet){
+    if(state.greetTo)html+=`<div class="greet-to">${esc(state.greetTo)},</div>`;
+    html+=`<div class="names" style="color:${state.accentColor}">${esc(state.event)}</div>`;
+    if(state.name1)html+=`<div style="text-align:center;font-size:16px;margin-top:6px;opacity:.85">От: ${esc(state.name1)}${state.name2?' & '+esc(state.name2):''}</div>`;
+  }else{
+    html+=`<div class="names">${namesHtml}</div>`;
+    if(state.event)html+=`<div class="event" style="color:${state.accentColor}">${esc(state.event)}</div>`;
+    const meta=[];if(state.date)meta.push(esc(state.date));if(state.time)meta.push(esc(state.time));
+    if(meta.length)html+=`<div class="meta">${meta.join(' · ')}</div>`;
+    if(state.place)html+=`<div class="place">${esc(state.place)}</div>`;
+  }
+  if(state.wish)html+=`<div class="wish">${esc(state.wish)}</div>`;
+  if(state.extraText)html+=`<div class="extra-text">${esc(state.extraText)}</div>`;
+  if(isGreet&&state.greetWish)html+=`<div class="extra-text" style="margin-top:6px">🎁 ${esc(state.greetWish)}</div>`;
+  if(state.dress&&state.fx.dress)html+=`<div class="dress">Дресс-код: ${esc(state.dress)}</div>`;
+  if(isGreet&&state.greetSign)html+=`<div class="greet-sign">${esc(state.greetSign)}</div>`;
+  contentEl.innerHTML=html;
+
+  footerEl.style.display=state.fx.logo?'flex':'none';
+  footerEl.innerHTML=`<svg viewBox="0 0 100 100" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path d="M50 2 Q53 42 98 50 Q53 58 50 98 Q47 58 2 50 Q47 42 50 2 Z" fill="${state.accentColor}"/></svg><span class="brand" style="color:${state.accentColor}">WishTime</span>`;
+}
+
+function update(){
+  state.topLabel=$('topLabel').value;state.name1=$('name1').value;state.name2=$('name2').value;
+  state.event=$('event').value;state.date=$('date').value;state.time=$('time').value;
+  state.place=$('place').value;state.wish=$('wish').value;state.dress=$('dress').value;
+  state.extraText=$('extraText').value;state.greetTo=$('greetTo').value;state.greetSign=$('greetSign').value;
+  state.greetWish=$('greetWish').value;
+  state.textColor=rgbToHex(+$('textR').value,+$('textG').value,+$('textB').value);
+  state.accentColor=rgbToHex(+$('accentR').value,+$('accentG').value,+$('accentB').value);
+  state.solidColor=rgbToHex(+$('solidR').value,+$('solidG').value,+$('solidB').value);
+  state.gradAngle=+$('gradAngle').value;state.gradC1=$('gradC1').value;state.gradC2=$('gradC2').value;
+  state.gradC3=$('gradC3').value;state.gradC3on=$('gradC3on').checked;state.gradType=$('gradType').value;
+  state.fontFamily=$('fontFamily').value;
+  $('gc1Preview').style.background=state.gradC1;$('gc2Preview').style.background=state.gradC2;
+  $('topLabelLen').textContent=state.topLabel.length+'/40';$('eventLen').textContent=state.event.length+'/40';
+  $('placeLen').textContent=state.place.length+'/80';$('wishLen').textContent=state.wish.length+'/200';
+  $('extraTextLen').textContent=state.extraText.length+'/200';
+  renderCard($('card'),$('cardContent'),$('bgLayer'),$('fxLayer'),$('cardFooter'));
+  if(document.body.classList.contains('view-mode')){
+    renderCard($('viewCard'),$('viewCard').querySelector('.content'),$('viewCard').querySelector('.bg-layer'),$('viewCard').querySelector('.fx-layer'),$('viewCard').querySelector('.footer'));
+  }
+  updateOGMeta();
+}
+
+/* ===== OG МЕТА-ТЕГИ ===== */
+function updateOGMeta(){
+  const isGreet=state.mode==='greet';
+  const title=isGreet?`${state.name1}${state.name2?' & '+state.name2:''} поздравляет: ${state.event}`:`${state.name1}${state.name2?' & '+state.name2:''} приглашает: ${state.event}`;
+  const desc=state.wish?state.wish.slice(0,120)+'...':(isGreet?'Поздравление через WishTime':'Приглашение через WishTime');
+  const ogTitle=document.querySelector('meta[property="og:title"]');
+  const ogDesc=document.querySelector('meta[property="og:description"]');
+  if(ogTitle)ogTitle.setAttribute('content',title);
+  if(ogDesc)ogDesc.setAttribute('content',desc);
+  document.title=title+' · WishTime';
+}
+
+/* ===== ССЫЛКА ===== */
+function buildShareUrl(){
+  const d={m:state.mode,t:state.tpl,f:state.fmt,o:state.occasion,bm:state.bgMode,p:state.preset,
+    sc:state.solidColor,ga:state.gradAngle,gc1:state.gradC1,gc2:state.gradC2,gc3:state.gradC3,
+    gc3on:state.gradC3on?1:0,gt:state.gradType,bf:state.bgFit,fx:state.fx,
+    tl:state.topLabel,n1:state.name1,n2:state.name2,ev:state.event,d:state.date,ti:state.time,
+    pl:state.place,w:state.wish,ex:state.extraText,dr:state.dress,gt2:state.greetTo,gs:state.greetSign,
+    gw:state.greetWish,tc:state.textColor,ac:state.accentColor,ff:state.fontFamily};
+  const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  return location.href.split('#')[0]+'#'+encoded;
+}
+let currentShareTab='link';
+function setShareTab(t){
+  currentShareTab=t;
+  document.querySelectorAll('.share-tab').forEach(el=>el.classList.toggle('active',el.dataset.st===t));
+  $('shareLinkPanel').classList.toggle('hidden',t!=='link');
+  $('shareEmailPanel').classList.toggle('hidden',t!=='email');
+}
+function shareText(){
+  const isGreet=state.mode==='greet';
+  if(isGreet) return `${state.name1}${state.name2?' & '+state.name2:''} поздравляет вас: ${state.event} — ${state.date}`;
+  return `${state.name1}${state.name2?' & '+state.name2:''} приглашает вас: ${state.event} — ${state.date}`;
+}
+function openShare(){
+  const url=buildShareUrl();
+  $('shareUrl').value=url;
+  $('shareNote').style.display=(state.bgMode==='image'&&state.bgImage)?'block':'none';
+  updateShareTexts();
+  $('shareEmailSubject').value=state.mode==='greet'?'Поздравление от WishTime':'Приглашение от WishTime';
+  $('shareEmailBody').value=shareText()+'\n\n'+url;
+  setShareTab('link');
+  $('shareModal').classList.add('show');
+}
+function copyShare(){
+  const url=$('shareUrl').value;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>toast('📋 Ссылка скопирована!'),()=>fallbackCopy(url));
+  }else fallbackCopy(url);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy');toast('📋 Ссылка скопирована!')}catch(e){toast('❌ Скопируйте вручную')}
+  document.body.removeChild(ta);
+}
+function sendEmailShare(){
+  const to=$('shareEmailTo').value.trim();
+  const subject=$('shareEmailSubject').value.trim();
+  const body=$('shareEmailBody').value;
+  if(!to){toast('✍️ Укажите email получателя');return}
+  const url=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href=url;
+  toast('✉️ Открываем почтовый клиент...');
+}
+
+/* ===== РЕЖИМ ПРОСМОТРА ===== */
+function enterViewMode(){
+  document.body.classList.add('view-mode');
+  $('viewMode').classList.remove('hidden');
+  const isGreet=state.mode==='greet';
+  const titleText=isGreet
+    ? `${state.name1}${state.name2?' & '+state.name2:''} поздравляет вас с ${state.event.toLowerCase()}`
+    : `${state.name1}${state.name2?' & '+state.name2:''} приглашает вас на ${state.event.toLowerCase()}`;
+  $('viewTitle').innerHTML=`${titleText}<small>Открытка создана в WishTime · ${state.date}${state.time?' · '+state.time:''}${state.place?' · '+state.place:''}</small>`;
+  const btn=$('createOwnBtn');
+  if(btn)btn.textContent=isGreet?'✨ Создать своё поздравление':'✨ Создать своё приглашение';
+  renderCard($('viewCard'),$('viewCard').querySelector('.content'),$('viewCard').querySelector('.bg-layer'),$('viewCard').querySelector('.fx-layer'),$('viewCard').querySelector('.footer'));
+  document.querySelector('header').style.display='none';
+  document.querySelector('main').style.display='none';
+  (document.querySelector('.fb-fab')||{style:{}}).style.display='none';
+}
+function goToEditor(){
+  document.body.classList.remove('view-mode');
+  $('viewMode').classList.add('hidden');
+  document.querySelector('header').style.display='';
+  document.querySelector('main').style.display='';
+  (document.querySelector('.fb-fab')||{style:{}}).style.display='';
+  location.hash='';
+}
+
+function applyState(d){
+  if(d.m)state.mode=d.m;
+  if(d.t)state.tpl=d.t;
+  if(d.f)state.fmt=d.f;
+  if(d.o)state.occasion=d.o;
+  if(d.bm)state.bgMode=d.bm;
+  if(d.p!=null)state.preset=d.p;
+  if(d.sc)state.solidColor=d.sc;
+  if(d.ga!=null)state.gradAngle=d.ga;
+  if(d.gc1)state.gradC1=d.gc1;if(d.gc2)state.gradC2=d.gc2;if(d.gc3)state.gradC3=d.gc3;
+  if(d.gc3on!=null)state.gradC3on=!!d.gc3on;if(d.gt)state.gradType=d.gt;if(d.bf)state.bgFit=d.bf;
+  if(d.fx)Object.assign(state.fx,d.fx);
+  if(d.tl!=null)state.topLabel=d.tl;if(d.n1!=null)state.name1=d.n1;if(d.n2!=null)state.name2=d.n2;
+  if(d.ev!=null)state.event=d.ev;if(d.d!=null)state.date=d.d;if(d.ti!=null)state.time=d.ti;
+  if(d.pl!=null)state.place=d.pl;if(d.w!=null)state.wish=d.w;if(d.ex!=null)state.extraText=d.ex;
+  if(d.dr!=null)state.dress=d.dr;if(d.gt2!=null)state.greetTo=d.gt2;if(d.gs!=null)state.greetSign=d.gs;
+  if(d.gw!=null)state.greetWish=d.gw;
+  if(d.tc)state.textColor=d.tc;if(d.ac)state.accentColor=d.ac;
+  if(d.ff)state.fontFamily=d.ff;
+  syncUI();
+}
+function syncUI(){
+  document.querySelectorAll('.mode-tab').forEach(el=>el.classList.toggle('active',el.dataset.mode===state.mode));
+  $('greetToField').style.display=state.mode==='greet'?'flex':'none';
+  $('greetSignField').style.display=state.mode==='greet'?'flex':'none';
+  $('greetWishField').style.display=state.mode==='greet'?'flex':'none';
+  document.querySelectorAll('#templateRow .chip').forEach(c=>c.classList.toggle('active',c.dataset.tpl===state.tpl));
+  document.querySelectorAll('[data-fmt]').forEach(c=>c.classList.toggle('active',c.dataset.fmt===state.fmt));
+  document.querySelectorAll('[data-bg]').forEach(c=>c.classList.toggle('active',c.dataset.bg===state.bgMode));
+  ['bgPreset','bgSolid','bgGradient','bgImage'].forEach(id=>$(id).classList.add('hidden'));
+  $('bg'+state.bgMode[0].toUpperCase()+state.bgMode.slice(1)).classList.remove('hidden');
+  document.querySelectorAll('.preset').forEach(p=>p.classList.toggle('active',+p.dataset.p===state.preset));
+  document.querySelectorAll('[data-fit]').forEach(c=>c.classList.toggle('active',c.dataset.fit===state.bgFit));
+  $('occasion').value=state.occasion;
+  $('gradAngle').value=state.gradAngle;$('gradAngleVal').textContent=state.gradAngle+'°';
+  $('gradC1').value=state.gradC1;$('gradC2').value=state.gradC2;$('gradC3').value=state.gradC3;
+  $('gradC3on').checked=state.gradC3on;$('gradType').value=state.gradType;
+  setColorGroup('solid',state.solidColor);setColorGroup('text',state.textColor);setColorGroup('accent',state.accentColor);
+  ['sparkles','confetti','hearts','snow','fireworks','halo','glow','stars','particles','shimmer','rays','wreath','corner'].forEach(k=>{const b=document.querySelector(`.effect-btn[data-fx="${k}"]`);if(b)b.classList.toggle('active',!!state.fx[k])});
+  ['amp','dress','logo'].forEach(k=>{const el=$('fx'+k[0].toUpperCase()+k.slice(1));if(el)el.classList.toggle('on',!!state.fx[k])});
+  $('topLabel').value=state.topLabel;$('name1').value=state.name1;$('name2').value=state.name2;
+  $('event').value=state.event;$('date').value=state.date;$('time').value=state.time;
+  $('place').value=state.place;$('wish').value=state.wish;$('extraText').value=state.extraText;
+  $('dress').value=state.dress;$('greetTo').value=state.greetTo;$('greetSign').value=state.greetSign;
+  $('greetWish').value=state.greetWish;
+  $('fontFamily').value=state.fontFamily;
+  updateShareTexts();
+  updateNoFxBtn();update();
+}
+function loadFromHash(){
+  const h=location.hash.slice(1);if(!h)return false;
+  try{applyState(JSON.parse(decodeURIComponent(escape(atob(h)))));return true}catch(e){console.warn('hash error',e);return false}
+}
+
+/* ===== АВТОРИЗАЦИЯ (через api.php) ===== */
+let authTab='login';
+function currentUser(){
+  const email=localStorage.getItem('wt_session');
+  const name=localStorage.getItem('wt_user_name')||'';
+  if(!email) return null;
+  return {email,name};
+}
+function setAuthTab(t){
+  authTab=t;
+  document.querySelectorAll('.auth-tab').forEach(el=>el.classList.toggle('active',el.dataset.auth===t));
+  $('authSubmit').textContent=t==='login'?'Войти':'Зарегистрироваться';
+  $('regNameField').style.display=t==='reg'?'flex':'none';
+  $('authErr').classList.remove('show');
+}
+function authErr(m){const e=$('authErr');e.textContent=m;e.classList.add('show')}
+
+async function doAuth(){
+  const email=$('authEmail').value.trim().toLowerCase();
+  const pass=$('authPass').value;
+  const name=$('regName').value.trim();
+  $('authErr').classList.remove('show');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return authErr('Введите корректный email');
+  if(pass.length<4) return authErr('Пароль минимум 4 символа');
+
+  const action = authTab==='reg' ? 'register' : 'login';
+  const body = action==='reg' ? {name,email,pass} : {email,pass};
+
+  try{
+    const res = await fetch('api.php?action='+action, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const data = await res.json();
+    if(!data.ok) return authErr(data.error || 'Ошибка');
+    localStorage.setItem('wt_session', email);
+    localStorage.setItem('wt_user_name', data.user.name);
+    toast(action==='reg' ? `🎉 Добро пожаловать, ${data.user.name}!` : `👋 С возвращением, ${data.user.name}!`);
+    closeModal('authModal');
+    renderAuth();
+  }catch(e){
+    authErr('Ошибка сети. Попробуйте ещё раз.');
+  }
+}
+function logout(){
+  localStorage.removeItem('wt_session');
+  localStorage.removeItem('wt_user_name');
+  renderAuth();
+  toast('Вы вышли из аккаунта');
+}
+function renderAuth(){
+  const u=currentUser();const a=$('authArea');
+  if(u)a.innerHTML=`<div class="user-chip"><div class="user-avatar">${esc((u.name||'?')[0].toUpperCase())}</div><span>${esc(u.name)}</span><button class="btn small ghost" onclick="logout()">Выйти</button></div>`;
+  else a.innerHTML=`<button class="btn primary" onclick="openAuth()">👤 Войти</button>`;
+}
+function openAuth(){$('authModal').classList.add('show')}
+
+/* ===== ГАЛЕРЕЯ (локально по email) ===== */
+function cardsKey(){const u=currentUser();return u?'wt_cards_'+u.email:null}
+function getCards(){const k=cardsKey();if(!k)return[];try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}}
+function saveCard(){
+  if(!currentUser()){toast('🔐 Сначала войдите или зарегистрируйтесь');openAuth();return}
+  const k=cardsKey();const cards=getCards();
+  const d={m:state.mode,t:state.tpl,f:state.fmt,o:state.occasion,bm:state.bgMode,p:state.preset,sc:state.solidColor,
+    ga:state.gradAngle,gc1:state.gradC1,gc2:state.gradC2,gc3:state.gradC3,gc3on:state.gradC3on?1:0,gt:state.gradType,
+    bf:state.bgFit,fx:state.fx,tl:state.topLabel,n1:state.name1,n2:state.name2,ev:state.event,d:state.date,
+    ti:state.time,pl:state.place,w:state.wish,ex:state.extraText,dr:state.dress,gt2:state.greetTo,gs:state.greetSign,
+    gw:state.greetWish,tc:state.textColor,ac:state.accentColor,ff:state.fontFamily,bi:state.bgImage,date:Date.now()};
+  cards.unshift(d);if(cards.length>24)cards.pop();
+  try{localStorage.setItem(k,JSON.stringify(cards));toast('💾 Открытка сохранена в профиль!')}
+  catch(e){delete d.bi;localStorage.setItem(k,JSON.stringify(cards));toast('💾 Сохранено (без фото — слишком большой объём)')}
+}
+function openGallery(){
+  if(!currentUser()){toast('🔐 Войдите, чтобы видеть свои открытки');openAuth();return}
+  const grid=$('galleryGrid');const cards=getCards();
+  if(!cards.length){grid.innerHTML='<div class="gal-empty">Пока пусто. Настройте открытку и нажмите «💾 Сохранить».</div>'}
+  else{
+    grid.innerHTML='';
+    cards.forEach((c,i)=>{
+      const item=document.createElement('div');item.className='gal-item';
+      const scale=0.24;
+      const mini=document.createElement('div');mini.className='card '+c.f;
+      mini.style.cssText=`width:${c.f==='portrait'?380:540}px;height:${c.f==='portrait'?520:400}px;transform:scale(${scale});margin:0;color:${c.tc};background:transparent;font-family:${c.ff||"'Segoe UI', system-ui, sans-serif"}`;
+      const bg=document.createElement('div');bg.className='bg-layer';
+      if(c.bm==='solid')bg.style.background=c.sc;
+      else if(c.bm==='gradient')bg.style.background=`linear-gradient(${c.ga}deg,${c.gc1},${c.gc2})`;
+      else if(c.bm==='image'&&c.bi)bg.style.background=`url(${c.bi}) center/cover no-repeat`;
+      else bg.style.background=PRESETS[c.p||0].bg;
+      const cont=document.createElement('div');cont.className='content';
+      cont.innerHTML=`<div class="top-label" style="color:${c.ac}">${esc((c.tl||'').slice(0,20))}</div><div class="names" style="font-size:40px">${esc(c.n1||'')}</div><div class="event" style="color:${c.ac}">${esc(c.ev||'')}</div><div class="meta">${esc(c.d||'')}</div>`;
+      mini.appendChild(bg);mini.appendChild(cont);
+      const wrap=document.createElement('div');wrap.style.cssText='height:'+(c.f==='portrait'?520*scale:400*scale)+'px;overflow:hidden;display:flex;justify-content:center';
+      wrap.appendChild(mini);
+      const meta=document.createElement('div');meta.className='gal-meta';
+      meta.innerHTML=`<span>${new Date(c.date).toLocaleDateString('ru')}</span><button class="gal-del" title="Удалить">🗑</button>`;
+      item.appendChild(wrap);item.appendChild(meta);
+      item.addEventListener('click',e=>{
+        if(e.target.closest('.gal-del')){
+          const cards2=getCards();cards2.splice(i,1);localStorage.setItem(cardsKey(),JSON.stringify(cards2));openGallery();toast('🗑 Удалено');return;
+        }
+        state.bgImage=c.bi||null;applyState(c);closeModal('galleryModal');toast('📂 Открытка загружена в редактор');
+      });
+      grid.appendChild(item);
+    });
+  }
+  $('galleryModal').classList.add('show');
+}
+
+/* ===== ОБРАТНАЯ СВЯЗЬ ===== */
+let fbRating=0;
+function openFeedback(){
+  const u=currentUser();
+  if(u){$('fbName').value=u.name;$('fbEmail').value=u.email}
+  $('fbForm').classList.remove('hidden');$('fbSuccess').classList.add('hidden');
+  renderFbList();
+  $('fbModal').classList.add('show');
+}
+document.querySelectorAll('#starsPick .st').forEach(st=>{
+  st.addEventListener('click',()=>{
+    fbRating=+st.dataset.v;
+    document.querySelectorAll('#starsPick .st').forEach(s=>s.classList.toggle('on',+s.dataset.v<=fbRating));
+  });
+});
+function sendFeedback(){
+  const name=$('fbName').value.trim()||'Аноним';
+  const msg=$('fbMsg').value.trim();
+  if(!msg)return toast('✍️ Напишите сообщение');
+  if(!fbRating)return toast('⭐ Поставьте оценку');
+  const list=JSON.parse(localStorage.getItem('wt_feedback')||'[]');
+  list.unshift({name,email:$('fbEmail').value.trim(),msg,rating:fbRating,date:Date.now()});
+  localStorage.setItem('wt_feedback',JSON.stringify(list));
+  $('fbMsg').value='';fbRating=0;
+  document.querySelectorAll('#starsPick .st').forEach(s=>s.classList.remove('on'));
+  $('fbForm').classList.add('hidden');$('fbSuccess').classList.remove('hidden');
+}
+function renderFbList(){
+  const list=JSON.parse(localStorage.getItem('wt_feedback')||'[]');
+  $('fbList').innerHTML=list.length?'<div style="font-size:12px;color:var(--ink-soft);margin-top:14px">Последние отзывы:</div>'+list.slice(0,3).map(f=>`<div class="fb-item"><div class="who"><span>👤 ${esc(f.name)}</span><span class="rate">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</span></div><div class="msg">${esc(f.msg)}</div></div>`).join(''):'';
+}
+
+/* ===== ПРОЧЕЕ ===== */
+async function downloadPNG(){
+  toast('⏳ Генерируем PNG...');
+  const cardEl=document.body.classList.contains('view-mode')?$('viewCard'):$('card');
+  try{
+    const canvas=await html2canvas(cardEl,{scale:2,backgroundColor:null,useCORS:true,logging:false});
+    const link=document.createElement('a');link.download=`wishtime-${Date.now()}.png`;link.href=canvas.toDataURL('image/png');link.click();
+    toast('✅ PNG скачан!');
+  }catch(e){toast('❌ Ошибка при сохранении');console.error(e)}
+}
+function randomize(){
+  const tpl=['elegant','romantic','party','warm'];
+  state.tpl=tpl[Math.floor(Math.random()*tpl.length)];
+  state.preset=Math.floor(Math.random()*PRESETS.length);
+  state.bgMode='preset';
+  ['sparkles','confetti','hearts','snow','fireworks','halo','glow','stars','particles','shimmer','rays','wreath','corner'].forEach(k=>state.fx[k]=Math.random()>.6);
+  state.fx.amp=true;state.fx.dress=true;state.fx.logo=true;
+  syncUI();toast('🎲 Случайный стиль применён');
+}
+function resetAll(){if(confirm('Сбросить все настройки?')){location.hash='';location.reload()}}
+
+/* ===== СТАРТ ===== */
+$('wish').value=WISHES['🎂 День рождения'];
+renderAuth();
+updateShareTexts();
+update();
+</script>
+<script>
+(()=>{
+  const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),
+        dec=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+  const base=()=>location.href.split('#')[0].split('?')[0];
+  const el=(tag,text,css)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(css)e.style.cssText=css;return e};
+  const box=()=>el('div','','max-width:560px;width:100%;margin:16px auto;padding:24px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#f6ead8;text-align:left;box-sizing:border-box;overflow-wrap:anywhere;backdrop-filter:blur(10px)');
+  function linked(text){
+    const d=el('div','','white-space:pre-wrap;line-height:1.6');
+    text.split(/(https?:\/\/\S+)/).forEach((s,i)=>{
+      if(i%2){const a=el('a',s,'color:#ffd9a8');a.href=s;a.target='_blank';a.rel='noopener';d.append(a)}
+      else d.append(s);
+    });
+    return d;
+  }
+  const area=()=>{
+    const a=el('textarea','','width:100%;min-height:100px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#f6ead8;box-sizing:border-box;font:inherit;resize:vertical');
+    a.maxLength=600;
+    a.placeholder='Что хочется в подарок? Ссылки или текст, каждое с новой строки';
+    return a;
+  };
+
+  /* поле вишлиста в приглашении — только в редакторе */
+  const field=el('div');field.className='field';
+  const inp=area();inp.oninput=()=>state.wl=inp.value;
+  field.append(el('label','Ваш вишлист (ссылки или текст)'),inp);
+  $('greetSignField').parentNode.append(field);
+
+  const mode0=setMode;
+  window.setMode=m=>{
+    mode0(m);
+    field.style.display = (m==='invite') ? '' : 'none';
+  };
+
+  const url0=buildShareUrl;
+  window.buildShareUrl=()=>{
+    const d=dec(url0().split('#')[1]);
+    if(d.m==='invite' && state.wl) d.wl=state.wl;
+    return base()+'#'+enc(d);
+  };
+
+  const apply0=applyState;
+  window.applyState=d=>{
+    state.wl=d.wl||'';
+    inp.value=state.wl;
+    apply0(d);
+  };
+
+  function extra(){
+    $('viewExtra')?.remove();
+    const b=box();b.id='viewExtra';
+    if(state.mode==='greet'){
+      const title=document.getElementById('viewTitle');
+      if(title && !title.textContent.trim()) title.textContent='Вас поздравляют!';
+      const a=area(),btn=el('button','Отправить мой вишлист');btn.className='btn primary';
+      btn.onclick=()=>{
+        if(!a.value.trim()) return toast('Напишите пожелание или вставьте ссылку');
+        const link=base()+'#reply='+enc({wl:a.value.trim()});
+        if(navigator.share) navigator.share({title:'Мой вишлист',url:link}).catch(()=>{});
+        else { $('shareUrl').value=link; copyShare(); }
+      };
+      b.append(el('h3','🎁 Ваш вишлист'),el('p','Напишите, чего хочется, и отправьте ссылку тому, кто вас поздравил.'),a,btn);
+    } else if(state.wl){
+      b.append(el('h3','🎁 Вишлист'),linked(state.wl));
+    } else return;
+    $('viewStage').after(b);
+  }
+
+  function start(){
+    const h=location.hash.slice(1);
+    if(h.startsWith('reply=')){
+      let d;try{d=dec(h.slice(6))}catch(e){return}
+      const b=box();b.append(el('h2','🎁 Вам прислали вишлист'),linked(String(d.wl)));
+      const home=el('a','На главную','display:block;margin-top:16px;color:#ffd9a8');home.href='index.html';b.append(home);
+      document.body.replaceChildren(b);
+      document.body.style.cssText='background:#1a0e14;padding:24px;min-height:100vh';
+      return;
+    }
+
+    if(h){
+      try{
+        applyState(dec(h));
+        enterViewMode();
+        extra();
+      }catch(e){
+        console.warn('hash error', e);
+      }
+    } else {
+      setMode(new URLSearchParams(location.search).get('mode')==='greet'?'greet':'invite');
+    }
+  }
+
+  addEventListener('load', start);
+
+  if(new URLSearchParams(location.search).has('login')){
+    addEventListener('load',()=>openAuth());
+    const auth0=doAuth;
+    window.doAuth=(...a)=>{const r=auth0(...a);if(currentUser())location.href='index.html';return r};
+  }
+})();
+</script>
+<style>.mode-tabs,.fb-fab,[onclick="openGallery()"],[onclick="openFeedback()"],[onclick="saveCard()"]{display:none!important}</style>
+</body>
+</html>
